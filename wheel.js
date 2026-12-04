@@ -5,6 +5,7 @@
   let side = 'away', phase = 'conf'; // phase: conf | team
   let slices = [], rot = 0, spinning = false, waiting = false; // waiting = result shown, need button
   let pick = {};
+  let SEASON = null; // season spin: { confs:Set, busy:Set(espnId), onDone(away, home), onQuit() }
 
   // logos (self-hosted copies of ESPN team logos)
   const LOGO = {};
@@ -26,14 +27,18 @@
   const saveOn = () => { try { localStorage.setItem('cfbw_on', JSON.stringify([...ON])); } catch (e) {} };
   const onConfs = () => CONFS.filter(c => ON.has(c.abbr));
 
-  function show(id) { for (const s of ['home', 'play', 'match']) $(s).classList.toggle('show', s === id); window.scrollTo(0, 0); }
+  function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); window.scrollTo(0, 0); }
+  function avail(c) {
+    const taken = side === 'home' ? pick.away.team : null;
+    return c.teams.filter(t => t !== taken && !(SEASON && SEASON.busy.has(t[3])));
+  }
+  const wheelConfs = () => (SEASON ? CONFS.filter(c => SEASON.confs.has(c.abbr)) : onConfs()).filter(c => avail(c).length);
 
   function setSlices() {
     if (phase === 'conf') {
-      slices = onConfs().map(c => ({ main: c.abbr, sub: c.name, color: c.color, ref: c }));
+      slices = wheelConfs().map(c => ({ main: c.abbr, sub: c.name, color: c.color, ref: c }));
     } else {
-      const c = pick[side].conf, taken = side === 'home' ? pick.away.team : null;
-      slices = c.teams.filter(t => t !== taken).map(t => ({ main: t[0], sub: t[1], color: t[2], ref: t }));
+      slices = avail(pick[side].conf).map(t => ({ main: t[0], sub: t[1], color: t[2], ref: t }));
       slices.forEach(s => logo(s.ref));
     }
     draw();
@@ -155,7 +160,7 @@
       showResult('You have selected', confLabel(s.ref), `Now spin for the ${S} team`, 'Spin Team Wheel', s.ref.color, null);
     } else {
       pick[S].team = s.ref;
-      showResult('You have selected', fullTeam(s.ref), `as the ${S} team`, S === 'away' ? 'Spin Again For Home' : 'See The Matchup', s.ref[2], s.ref);
+      showResult('You have selected', fullTeam(s.ref), `as the ${S} team`, S === 'away' ? 'Spin Again For Home' : SEASON ? `Add To Week ${SEASON.week}` : 'See The Matchup', s.ref[2], s.ref);
     }
     updateSteps();
   }
@@ -173,6 +178,7 @@
     $('result').classList.remove('show'); waiting = false;
     if (phase === 'conf') phase = 'team';
     else if (side === 'away') { side = 'home'; phase = 'conf'; }
+    else if (SEASON) { SEASON.onDone(pick.away.team, pick.home.team); return; }
     else { showMatch(); return; }
     rot = Math.random() * TAU; setSlices(); setPrompt(); updateSteps();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -211,8 +217,9 @@
     show('match');
   }
 
-  function start() {
-    if (!ON.size) { renderGrid(); return; }
+  function start(season) {
+    SEASON = season || null;
+    if (!SEASON && !ON.size) { renderGrid(); return; }
     side = 'away'; phase = 'conf'; waiting = false; spinning = false;
     pick = { away: { conf: null, team: null }, home: { conf: null, team: null } };
     $('result').classList.remove('show');
@@ -254,11 +261,11 @@
 
   cv.addEventListener('click', spin);
   $('rBtn').addEventListener('click', next);
-  $('startBtn').addEventListener('click', start);
+  $('startBtn').addEventListener('click', () => start());
   $('homeBtn').addEventListener('click', () => show('home'));
-  $('quitBtn').addEventListener('click', () => { if (!spinning) show('home'); });
+  $('quitBtn').addEventListener('click', () => { if (spinning) return; if (SEASON) SEASON.onQuit(); else show('home'); });
   window.addEventListener('resize', size);
   if (document.fonts) Promise.all(['600 12px BC', 'italic 900 12px BC', 'italic 800 12px BC'].map(f => document.fonts.load(f))).then(draw, draw);
-  window.CFBW = { spin, next, start, state: () => ({ side, phase, pick, slices: slices.length }) };
+  window.CFBW = { spin, next, start, show, logoSrc, lum, shade, onConfs, renderGrid, closeSheets, openSheet, state: () => ({ side, phase, pick, slices: slices.length }) };
   show('home');
 })();

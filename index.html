@@ -54,6 +54,86 @@ h1 span { color: var(--gold); }
 .gridtop .cnt { color: var(--dim); font-size: 12px; }
 .linkbtn { background: none; border: 0; color: var(--gold); font-family: BC; font-weight: 800; font-style: italic; font-size: 14px; letter-spacing: .5px; cursor: pointer; padding: 2px 0 2px 10px; text-transform: uppercase; }
 .warn { color: #ff8a6a; font-size: 13px; min-height: 18px; margin-top: 6px; text-align: center; }
+/* modes */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(500px, calc(100% - 16px)); }
+.modebtn { font-family: Barlow, sans-serif; background: var(--gold); color: var(--ink); border: 0; padding: 14px 10px 12px; cursor: pointer; transform: skewX(-8deg); text-align: center; }
+.modebtn > * { transform: skewX(8deg); display: block; }
+.modebtn b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 23px; line-height: 1; }
+.modebtn span { font-size: 12px; font-weight: 700; margin-top: 4px; opacity: .8; }
+#seasonBtn { background: var(--panel2); color: var(--text); border: 2px solid var(--gold); }
+#seasonBtn span { color: var(--dim); opacity: 1; }
+/* setup */
+.slab { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--gold); letter-spacing: 1px; font-size: 15px; width: min(520px, 100%); margin: 14px 0 7px; }
+.msel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(520px, 100%); }
+.mcardsel { background: var(--panel); border: 1px solid var(--line); color: var(--text); text-align: left; padding: 12px; cursor: pointer; font-family: Barlow; }
+.mcardsel b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 19px; display: block; line-height: 1.05; margin-bottom: 4px; }
+.mcardsel span { color: var(--dim); font-size: 12.5px; line-height: 1.3; }
+.mcardsel.on { border: 2px solid var(--gold); background: var(--panel2); }
+.mcardsel.on b { color: var(--gold); }
+.filter { display: flex; gap: 6px; flex-wrap: wrap; width: min(520px, 100%); }
+.chip { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 14px; background: var(--panel); color: var(--dim); border: 1px solid var(--line); padding: 7px 12px; cursor: pointer; transform: skewX(-8deg); }
+.chip.on { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.setconfs { display: flex; flex-wrap: wrap; gap: 6px; width: min(520px, 100%); }
+.tagc { font-family: BC; font-weight: 900; font-style: italic; font-size: 16px; padding: 4px 10px; background: linear-gradient(135deg, var(--c), #0c1016 140%); border: 1px solid var(--line); }
+.cnt { color: var(--dim); font-size: 12.5px; width: min(520px, 100%); margin-top: 6px; }
+.btn:disabled { opacity: .35; pointer-events: none; }
+/* season hub */
+.shead { width: min(560px, 100%); margin-bottom: 8px; }
+.shead b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 26px; display: block; line-height: 1; }
+.shead span { color: var(--dim); font-size: 12.5px; }
+.stabs { display: grid; grid-template-columns: repeat(3, 1fr); width: min(560px, 100%); border-bottom: 2px solid var(--line); margin-bottom: 10px; }
+.stab { background: none; border: 0; color: var(--dim); font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 17px; padding: 9px 0 7px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.stab.on { color: var(--gold); border-bottom-color: var(--gold); }
+.pane { width: min(560px, 100%); }
+.wknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wknav > div { text-align: center; }
+.wknav b { font-family: BC; font-weight: 900; font-style: italic; font-size: 24px; text-transform: uppercase; display: block; line-height: 1; }
+.wknav small { color: var(--dim); font-size: 12px; }
+.wknav .btn { margin: 0; }
+.wkact { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
+.wkact .btn { font-size: 17px; padding: 9px 16px; margin: 0; }
+.find { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); font: 500 15px Barlow; padding: 9px 12px; margin-bottom: 8px; border-radius: 0; }
+.game { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #39424f; padding: 8px 8px 6px; margin-bottom: 6px; cursor: pointer; position: relative; }
+.game.final { border-left-color: var(--gold); }
+.gt { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.gt.hm { flex-direction: row-reverse; text-align: right; }
+.gt.lost { opacity: .55; }
+.lg { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.lg img { width: 80%; height: 80%; object-fit: contain; }
+.gn { min-width: 0; flex: 1; }
+.gn b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 16px; display: block; line-height: 1; overflow-wrap: anywhere; }
+.gn small { color: var(--dim); font-size: 11.5px; }
+.gs { font-family: BC; font-weight: 900; font-style: italic; font-size: 26px; min-width: 28px; text-align: center; }
+.gat { font-family: BC; font-weight: 800; font-style: italic; color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+.gtap { grid-column: 1 / -1; text-align: center; font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--dim); font-size: 11.5px; letter-spacing: 1px; margin-top: 3px; }
+.game:not(.final) .gtap { color: var(--gold); }
+.empty { color: var(--dim); text-align: center; padding: 26px 10px; background: var(--panel); border: 1px dashed var(--line); }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--gold); font-size: 13px; letter-spacing: .5px; padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+th.tl { text-align: left; }
+td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); font-family: BC; font-weight: 600; font-size: 16px; }
+td.rk { color: var(--dim); width: 26px; }
+td.tm { text-align: left; display: flex; align-items: center; gap: 8px; }
+td.tm b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 16px; display: block; line-height: 1; }
+td.tm small { color: var(--dim); font-family: Barlow; font-size: 11px; }
+td.pos { color: #7ddc8a; } td.neg { color: #ff8a6a; }
+tbody tr:nth-child(odd) { background: #ffffff06; }
+.filter.wrap { margin-bottom: 10px; }
+.cname { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 20px; margin-bottom: 6px; }
+.champ { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; background: linear-gradient(110deg, var(--c), #0c1016 120%); border: 2px solid var(--gold); }
+.champ .lg { width: 52px; height: 52px; }
+.champ small { font-family: BC; font-weight: 800; font-style: italic; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-size: 13px; display: block; }
+.champ b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 22px; display: block; line-height: 1; }
+.champ span { font-size: 13px; opacity: .85; }
+/* score sheet */
+.scbody { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.ss { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.ss .lg { width: 58px; height: 58px; }
+.ss b { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 18px; line-height: 1; }
+.ss small { color: var(--dim); font-family: BC; font-weight: 800; font-style: italic; letter-spacing: 1px; font-size: 12px; }
+.ss input { width: 84px; text-align: center; font: italic 900 34px BC, sans-serif; background: var(--ink); color: var(--text); border: 2px solid var(--line); padding: 6px 0; border-radius: 0; }
+.ss input:focus { outline: none; border-color: var(--gold); }
+.ssat { font-family: BC; font-weight: 900; font-style: italic; color: var(--gold); font-size: 20px; }
 /* sheets */
 .veil { position: fixed; inset: 0; background: #000b; display: none; align-items: flex-end; justify-content: center; z-index: 20; }
 .veil.show { display: flex; animation: fade .2s ease-out; }
@@ -120,8 +200,11 @@ canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
 <section class="screen" id="home">
   <h1>CFB <span>Matchup</span><br>Wheel</h1>
   <div class="homewheel"><img src="icons/wheel.png" alt=""></div>
-  <div class="sub">Spin a conference, then a team. Away first, then home.</div>
-  <button class="btn" id="startBtn">Start</button>
+  <div class="sub">Spin one matchup, or run a whole season with standings.</div>
+  <div class="modes">
+    <button class="modebtn" id="startBtn"><b>Wheel Mode</b><span>Spin one matchup</span></button>
+    <button class="modebtn" id="seasonBtn"><b>Season Mode</b><span>Schedule, scores + standings</span></button>
+  </div>
   <div class="warn" id="warn"></div>
   <div style="height:14px"></div>
   <div class="gridtop"><div><div class="gridlab">CONFERENCES ON THE WHEEL</div><div class="cnt" id="cnt"></div></div><button class="linkbtn" id="allBtn">Select All</button></div>
@@ -148,6 +231,39 @@ canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
   </div>
 </section>
 
+<section class="screen" id="setup">
+  <div class="topbar"><div class="t">Season <span>Mode</span></div><button class="btn ghost" id="setBack">Home</button></div>
+  <div class="slab">How do you want the schedule?</div>
+  <div class="msel">
+    <button class="mcardsel" data-m="gen"><b>Generate Schedule</b><span>Every team gets a game every week. Non-conference games first, then conference play.</span></button>
+    <button class="mcardsel" data-m="spin"><b>Spin Every Game</b><span>Use the wheel to make each matchup. Spin as many games as you want each week.</span></button>
+  </div>
+  <div class="slab">Season length</div>
+  <div class="filter" id="weeksChips">
+    <button class="chip" data-w="4">4 Weeks</button><button class="chip" data-w="8">8 Weeks</button><button class="chip" data-w="12">12 Weeks</button><button class="chip" data-w="15">15 Weeks</button>
+  </div>
+  <div class="slab">Conferences in the season</div>
+  <div class="setconfs" id="setConfs"></div>
+  <div class="cnt" id="setCount"></div>
+  <div class="cnt">Change these with the conference boxes on the home screen.</div>
+  <button class="btn" id="setGo" style="margin-top:18px">Start Season</button>
+</section>
+
+<section class="screen" id="season">
+  <div class="topbar"><div class="t">Season <span>Mode</span></div><button class="btn ghost" id="sHomeBtn">Home</button></div>
+  <div class="shead"><b id="sWeekT"></b><span id="sModeT"></span></div>
+  <div class="stabs"><button class="stab" data-t="sched">Schedule</button><button class="stab" data-t="stand">Standings</button><button class="stab" data-t="conf">Conference</button></div>
+  <div class="pane" id="p_sched">
+    <div class="wknav"><button class="btn ghost" id="wkPrev">&lsaquo; Prev</button><div><b id="wkLab"></b><small id="wkInfo"></small></div><button class="btn ghost" id="wkNext">Next &rsaquo;</button></div>
+    <div class="wkact"><button class="btn" id="spinG">Spin A Game</button><button class="btn dark" id="simWk">Sim Unplayed</button></div>
+    <input class="find" id="findT" placeholder="Find a team" autocomplete="off">
+    <div id="games"></div>
+  </div>
+  <div class="pane" id="p_stand"><div id="standT"></div></div>
+  <div class="pane" id="p_conf"><div class="filter wrap" id="confChips"></div><div id="confT"></div></div>
+  <button class="btn ghost" id="sNew" style="margin-top:22px">New Season</button>
+</section>
+
 <section class="screen" id="match">
   <div class="mtitle">The Matchup</div>
   <div class="mwrap">
@@ -170,7 +286,17 @@ canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
   <button class="btn close" data-close>Close</button>
 </div></div>
 
+<div class="veil" id="scoreSheet"><div class="sheet">
+  <div class="sn" id="scWeek" style="margin:0 0 8px"></div>
+  <div class="scbody" id="scBody"></div>
+  <div class="warn" id="scErr"></div>
+  <div class="row"><button class="btn" id="scSave">Save Score</button><button class="btn dark" id="scSim">Sim It</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn close" id="scClear" style="margin:0">Clear Score</button><button class="btn close" id="scDel" style="margin:0">Remove Game</button></div>
+  <button class="btn close" data-close>Close</button>
+</div></div>
+
 <script src="data.js"></script>
 <script src="wheel.js"></script>
+<script src="season.js"></script>
 </body>
 </html>
