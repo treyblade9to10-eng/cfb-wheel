@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CFB Matchup Wheel</title>
+<meta name="theme-color" content="#0c1016">
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url(fonts/barlow-700.woff2) format('woff2'); }
+@font-face { font-family: 'BC'; font-weight: 600; font-display: swap; src: url(fonts/bc-600.woff2) format('woff2'); }
+@font-face { font-family: 'BC'; font-weight: 800; font-style: italic; font-display: swap; src: url(fonts/bc-800i.woff2) format('woff2'); }
+@font-face { font-family: 'BC'; font-weight: 900; font-style: italic; font-display: swap; src: url(fonts/bc-900i.woff2) format('woff2'); }
+:root { --ink:#0c1016; --panel:#141a23; --panel2:#1c2430; --line:#ffffff1c; --gold:#f6c31c; --red:#e8401c; --text:#eef1f5; --dim:#9aa6b5; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--ink); color: var(--text); font-family: Barlow, system-ui, sans-serif; }
+body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px 12px 30px;
+  background: radial-gradient(ellipse at 50% 0%, #1b2533 0%, var(--ink) 60%); }
+h1 { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .5px;
+  font-size: 30px; margin: 4px 0 2px; line-height: 1; }
+h1 span { color: var(--gold); }
+.sub { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(520px, 100%); margin-bottom: 12px; }
+.side { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #333; padding: 8px 10px;
+  transform: skewX(-6deg); }
+.side > * { transform: skewX(6deg); }
+.side.on { border-left-color: var(--gold); background: var(--panel2); }
+.side .lab { font-family: BC; font-weight: 800; font-style: italic; font-size: 13px; color: var(--gold); letter-spacing: 1px; }
+.side .v { font-family: BC; font-weight: 600; font-size: 15px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+.side .v.set { color: var(--text); }
+.filter { display: flex; gap: 6px; margin-bottom: 10px; }
+.chip { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 13px; letter-spacing: .5px;
+  background: var(--panel); color: var(--dim); border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; transform: skewX(-8deg); }
+.chip.on { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.prompt { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 19px; letter-spacing: .5px;
+  margin: 2px 0 8px; text-align: center; min-height: 24px; }
+.prompt b { color: var(--gold); font-weight: 900; }
+.wheelbox { position: relative; width: min(460px, 92vw); aspect-ratio: 1; }
+canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.pointer { position: absolute; left: 50%; top: -6px; width: 34px; height: 44px; margin-left: -17px; transform-origin: 50% 12px;
+  filter: drop-shadow(0 3px 4px #000a); pointer-events: none; z-index: 2; }
+.result { width: min(520px, 100%); margin-top: 14px; background: var(--panel2); border: 1px solid var(--line);
+  border-top: 3px solid var(--gold); padding: 14px 14px 16px; text-align: center; display: none; }
+.result.show { display: block; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.result .k { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--dim); font-size: 14px; letter-spacing: 1px; }
+.result .big { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 30px; line-height: 1.05; margin: 4px 0 2px; }
+.result .small { color: var(--dim); font-size: 14px; }
+.btn { margin-top: 12px; font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 20px; letter-spacing: .5px;
+  background: var(--gold); color: var(--ink); border: 0; padding: 11px 26px; cursor: pointer; transform: skewX(-8deg); }
+.btn:active { transform: skewX(-8deg) scale(.96); }
+.btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); font-size: 15px; padding: 8px 16px; margin-left: 6px; }
+.match { display: none; width: min(520px, 100%); margin-top: 14px; }
+.match.show { display: block; animation: pop .4s ease-out; }
+.mcard { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); position: relative; overflow: hidden; }
+.mcard .tag { font-family: BC; font-weight: 800; font-style: italic; font-size: 13px; letter-spacing: 1px; opacity: .85; width: 46px; }
+.mcard .nm { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 28px; line-height: 1; }
+.mcard .cf { font-size: 13px; opacity: .85; margin-top: 3px; }
+.at { text-align: center; font-family: BC; font-weight: 900; font-style: italic; color: var(--gold); font-size: 22px; margin: 6px 0; }
+.mbtns { text-align: center; }
+</style>
+</head>
+<body>
+<h1>CFB <span>Matchup</span> Wheel</h1>
+<div class="sub">Spin a conference, then a team. Away first, then home.</div>
+<div class="filter">
+  <button class="chip on" data-f="all">All FBS</button>
+  <button class="chip" data-f="p4">Power 4 + Independents</button>
+</div>
+<div class="steps">
+  <div class="side on" id="sAway"><div class="lab">AWAY</div><div class="v" id="vAway">Conference: ?</div></div>
+  <div class="side" id="sHome"><div class="lab">HOME</div><div class="v" id="vHome">Conference: ?</div></div>
+</div>
+<div class="prompt" id="prompt"></div>
+<div class="wheelbox">
+  <svg class="pointer" id="pointer" viewBox="0 0 34 44"><path d="M2 2 H32 L17 42 Z" fill="#f6c31c" stroke="#0c1016" stroke-width="3" stroke-linejoin="round"/></svg>
+  <canvas id="wheel"></canvas>
+</div>
+<div class="result" id="result">
+  <div class="k" id="rK"></div>
+  <div class="big" id="rBig"></div>
+  <div class="small" id="rSmall"></div>
+  <button class="btn" id="rBtn"></button>
+</div>
+<div class="match" id="match">
+  <div class="mcard" id="mAway"></div>
+  <div class="at">AT</div>
+  <div class="mcard" id="mHome"></div>
+  <div class="mbtns"><button class="btn" id="again">New Matchup</button></div>
+</div>
+<script src="data.js"></script>
+<script src="wheel.js"></script>
+</body>
+</html>
