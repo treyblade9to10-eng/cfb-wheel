@@ -5,89 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CFB Matchup Wheel</title>
 <meta name="theme-color" content="#0c1016">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CFB Wheel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format('woff2'); }
 @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url(fonts/barlow-700.woff2) format('woff2'); }
 @font-face { font-family: 'BC'; font-weight: 600; font-display: swap; src: url(fonts/bc-600.woff2) format('woff2'); }
 @font-face { font-family: 'BC'; font-weight: 800; font-style: italic; font-display: swap; src: url(fonts/bc-800i.woff2) format('woff2'); }
 @font-face { font-family: 'BC'; font-weight: 900; font-style: italic; font-display: swap; src: url(fonts/bc-900i.woff2) format('woff2'); }
-:root { --ink:#0c1016; --panel:#141a23; --panel2:#1c2430; --line:#ffffff1c; --gold:#f6c31c; --red:#e8401c; --text:#eef1f5; --dim:#9aa6b5; }
+:root { --ink:#0c1016; --panel:#141a23; --panel2:#1c2430; --line:#ffffff1c; --gold:#f6c31c; --text:#eef1f5; --dim:#9aa6b5; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: var(--ink); color: var(--text); font-family: Barlow, system-ui, sans-serif; }
-body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px 12px 30px;
-  background: radial-gradient(ellipse at 50% 0%, #1b2533 0%, var(--ink) 60%); }
-h1 { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .5px;
-  font-size: 30px; margin: 4px 0 2px; line-height: 1; }
+html, body { margin: 0; overflow-x: hidden; background: var(--ink); color: var(--text); font-family: Barlow, system-ui, sans-serif; }
+body { min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #1b2533 0%, var(--ink) 60%) fixed; }
+.screen { display: none; flex-direction: column; align-items: center; min-height: 100vh;
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom)); }
+.screen.show { display: flex; animation: pop .3s ease-out; }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+h1 { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .5px; font-size: 30px; margin: 4px 0 2px; line-height: 1; text-align: center; }
 h1 span { color: var(--gold); }
-.sub { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
-.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(520px, 100%); margin-bottom: 12px; }
-.side { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #333; padding: 8px 10px;
-  transform: skewX(-6deg); }
+.sub { color: var(--dim); font-size: 14px; margin-bottom: 14px; text-align: center; }
+.btn { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 21px; letter-spacing: .5px;
+  background: var(--gold); color: var(--ink); border: 0; padding: 12px 30px; cursor: pointer; transform: skewX(-8deg); }
+.btn:active { transform: skewX(-8deg) scale(.96); }
+.btn.ghost { background: transparent; color: var(--dim); border: 1px solid var(--line); font-size: 14px; padding: 7px 14px; }
+
+/* home */
+#home h1 { font-size: 44px; margin-top: 18px; }
+.homewheel { width: min(220px, 56vw); border-radius: 50%; margin: 10px 0 18px; filter: drop-shadow(0 8px 18px #000a); }
+.homewheel img { width: 100%; display: block; animation: idle 30s linear infinite; }
+@keyframes idle { to { transform: rotate(360deg); } }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: min(520px, 100%); margin: 4px 0 22px; }
+.cbox { background: linear-gradient(135deg, var(--c), #0c1016 130%); border: 1px solid var(--line); padding: 8px 8px 7px; transform: skewX(-6deg); }
+.cbox > * { transform: skewX(6deg); display: block; }
+.cbox b { font-family: BC; font-weight: 900; font-style: italic; font-size: 20px; line-height: 1; }
+.cbox span { font-size: 11px; opacity: .8; line-height: 1.15; margin-top: 3px; }
+.gridlab { font-family: BC; font-weight: 800; font-style: italic; color: var(--gold); letter-spacing: 1px; font-size: 14px; width: min(520px, 100%); }
+
+/* play */
+.topbar { width: min(520px, 100%); display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.topbar .t { font-family: BC; font-weight: 900; font-style: italic; font-size: 20px; text-transform: uppercase; }
+.topbar .t span { color: var(--gold); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(520px, 100%); margin-bottom: 10px; }
+.side { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #333; padding: 8px 10px; transform: skewX(-6deg); }
 .side > * { transform: skewX(6deg); }
 .side.on { border-left-color: var(--gold); background: var(--panel2); }
 .side .lab { font-family: BC; font-weight: 800; font-style: italic; font-size: 13px; color: var(--gold); letter-spacing: 1px; }
 .side .v { font-family: BC; font-weight: 600; font-size: 15px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
 .side .v.set { color: var(--text); }
-.filter { display: flex; gap: 6px; margin-bottom: 10px; }
-.chip { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 13px; letter-spacing: .5px;
-  background: var(--panel); color: var(--dim); border: 1px solid var(--line); padding: 6px 12px; cursor: pointer; transform: skewX(-8deg); }
-.chip.on { color: var(--ink); background: var(--gold); border-color: var(--gold); }
-.prompt { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 19px; letter-spacing: .5px;
-  margin: 2px 0 8px; text-align: center; min-height: 24px; }
+.prompt { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 19px; letter-spacing: .5px; margin: 2px 0 8px; text-align: center; min-height: 24px; }
 .prompt b { color: var(--gold); font-weight: 900; }
 .wheelbox { position: relative; width: min(460px, 92vw); aspect-ratio: 1; }
 canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-.pointer { position: absolute; left: 50%; top: -6px; width: 34px; height: 44px; margin-left: -17px; transform-origin: 50% 12px;
-  filter: drop-shadow(0 3px 4px #000a); pointer-events: none; z-index: 2; }
-.result { width: min(520px, 100%); margin-top: 14px; background: var(--panel2); border: 1px solid var(--line);
-  border-top: 3px solid var(--gold); padding: 14px 14px 16px; text-align: center; display: none; }
+.pointer { position: absolute; left: 50%; top: -6px; width: 34px; height: 44px; margin-left: -17px; transform-origin: 50% 12px; filter: drop-shadow(0 3px 4px #000a); pointer-events: none; z-index: 2; }
+.result { width: min(520px, 100%); margin-top: 14px; background: var(--panel2); border: 1px solid var(--line); border-top: 3px solid var(--gold); padding: 14px 14px 18px; text-align: center; display: none; }
 .result.show { display: block; animation: pop .35s ease-out; }
-@keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.result img { width: 84px; height: 84px; object-fit: contain; background: #fff; border-radius: 50%; padding: 8px; margin-bottom: 4px; }
 .result .k { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--dim); font-size: 14px; letter-spacing: 1px; }
 .result .big { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 30px; line-height: 1.05; margin: 4px 0 2px; }
-.result .small { color: var(--dim); font-size: 14px; }
-.btn { margin-top: 12px; font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 20px; letter-spacing: .5px;
-  background: var(--gold); color: var(--ink); border: 0; padding: 11px 26px; cursor: pointer; transform: skewX(-8deg); }
-.btn:active { transform: skewX(-8deg) scale(.96); }
-.btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); font-size: 15px; padding: 8px 16px; margin-left: 6px; }
-.match { display: none; width: min(520px, 100%); margin-top: 14px; }
-.match.show { display: block; animation: pop .4s ease-out; }
-.mcard { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); position: relative; overflow: hidden; }
-.mcard .tag { font-family: BC; font-weight: 800; font-style: italic; font-size: 13px; letter-spacing: 1px; opacity: .85; width: 46px; }
-.mcard .nm { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 28px; line-height: 1; }
-.mcard .cf { font-size: 13px; opacity: .85; margin-top: 3px; }
-.at { text-align: center; font-family: BC; font-weight: 900; font-style: italic; color: var(--gold); font-size: 22px; margin: 6px 0; }
-.mbtns { text-align: center; }
+.result .small { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--gold); font-size: 16px; margin-bottom: 12px; }
+
+/* matchup */
+.mtitle { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; color: var(--gold); letter-spacing: 2px; font-size: 18px; margin: 10px 0 12px; }
+.mwrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; width: min(560px, 100%); }
+.vs { align-self: center; }
+.mcard { text-align: center; padding: 14px 8px 16px; border: 1px solid var(--line); min-height: 260px; display: flex; flex-direction: column; align-items: center; animation: slide .5s ease-out both; }
+#mHome { animation-delay: .15s; }
+@keyframes slide { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mcard .tag { font-family: BC; font-weight: 800; font-style: italic; font-size: 14px; letter-spacing: 2px; opacity: .85; }
+.mcard .badge { width: min(120px, 30vw); aspect-ratio: 1; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 10px 0; box-shadow: 0 6px 16px #0008; }
+.mcard .badge img { width: 78%; height: 78%; object-fit: contain; }
+.mcard .sch { font-family: BC; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 24px; line-height: 1; }
+.mcard .mas { font-family: BC; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 17px; opacity: .9; margin-top: 2px; }
+.mcard .cf { font-size: 12px; opacity: .8; margin-top: auto; padding-top: 8px; }
+.vs { font-family: BC; font-weight: 900; font-style: italic; color: var(--gold); font-size: 28px; }
+.mline { color: var(--dim); font-size: 14px; margin: 14px 0 18px; text-align: center; }
 </style>
 </head>
 <body>
-<h1>CFB <span>Matchup</span> Wheel</h1>
-<div class="sub">Spin a conference, then a team. Away first, then home.</div>
-<div class="filter">
-  <button class="chip on" data-f="all">All FBS</button>
-  <button class="chip" data-f="p4">Power 4 + Independents</button>
-</div>
-<div class="steps">
-  <div class="side on" id="sAway"><div class="lab">AWAY</div><div class="v" id="vAway">Conference: ?</div></div>
-  <div class="side" id="sHome"><div class="lab">HOME</div><div class="v" id="vHome">Conference: ?</div></div>
-</div>
-<div class="prompt" id="prompt"></div>
-<div class="wheelbox">
-  <svg class="pointer" id="pointer" viewBox="0 0 34 44"><path d="M2 2 H32 L17 42 Z" fill="#f6c31c" stroke="#0c1016" stroke-width="3" stroke-linejoin="round"/></svg>
-  <canvas id="wheel"></canvas>
-</div>
-<div class="result" id="result">
-  <div class="k" id="rK"></div>
-  <div class="big" id="rBig"></div>
-  <div class="small" id="rSmall"></div>
-  <button class="btn" id="rBtn"></button>
-</div>
-<div class="match" id="match">
-  <div class="mcard" id="mAway"></div>
-  <div class="at">AT</div>
-  <div class="mcard" id="mHome"></div>
-  <div class="mbtns"><button class="btn" id="again">New Matchup</button></div>
-</div>
+
+<section class="screen" id="home">
+  <h1>CFB <span>Matchup</span><br>Wheel</h1>
+  <div class="homewheel"><img src="icons/wheel.png" alt=""></div>
+  <div class="sub">Spin a conference, then a team. Away first, then home.</div>
+  <button class="btn" id="startBtn">Start</button>
+  <div style="height:22px"></div>
+  <div class="gridlab">FBS CONFERENCES ON THE WHEEL</div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="topbar"><div class="t">CFB <span>Matchup</span> Wheel</div><button class="btn ghost" id="quitBtn">Home</button></div>
+  <div class="steps">
+    <div class="side on" id="sAway"><div class="lab">AWAY</div><div class="v" id="vAway">Conference: ?</div></div>
+    <div class="side" id="sHome"><div class="lab">HOME</div><div class="v" id="vHome">Conference: ?</div></div>
+  </div>
+  <div class="prompt" id="prompt"></div>
+  <div class="wheelbox">
+    <svg class="pointer" id="pointer" viewBox="0 0 34 44"><path d="M2 2 H32 L17 42 Z" fill="#f6c31c" stroke="#0c1016" stroke-width="3" stroke-linejoin="round"/></svg>
+    <canvas id="wheel"></canvas>
+  </div>
+  <div class="result" id="result">
+    <img id="rLogo" alt="">
+    <div class="k" id="rK"></div>
+    <div class="big" id="rBig"></div>
+    <div class="small" id="rSmall"></div>
+    <button class="btn" id="rBtn"></button>
+  </div>
+</section>
+
+<section class="screen" id="match">
+  <div class="mtitle">The Matchup</div>
+  <div class="mwrap">
+    <div class="mcard" id="mAway"></div>
+    <div class="vs">AT</div>
+    <div class="mcard" id="mHome"></div>
+  </div>
+  <div class="mline" id="mLine"></div>
+  <button class="btn" id="homeBtn">Home Screen</button>
+</section>
+
 <script src="data.js"></script>
 <script src="wheel.js"></script>
 </body>
