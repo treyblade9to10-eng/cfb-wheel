@@ -43,7 +43,36 @@ h1 span { color: var(--gold); }
 .cbox { background: linear-gradient(135deg, var(--c), #0c1016 130%); border: 1px solid var(--line); padding: 8px 8px 7px; transform: skewX(-6deg); }
 .cbox > * { transform: skewX(6deg); display: block; }
 .cbox b { font-family: BC; font-weight: 900; font-style: italic; font-size: 20px; line-height: 1; }
+.cbox { cursor: pointer; position: relative; transition: opacity .15s, filter .15s; }
 .cbox span { font-size: 11px; opacity: .8; line-height: 1.15; margin-top: 3px; }
+.cbox i { position: absolute; top: 6px; right: 7px; width: 16px; height: 16px; border-radius: 3px; background: var(--gold); }
+.cbox i::after { content: ''; position: absolute; left: 5px; top: 1px; width: 4px; height: 9px; border: solid #0c1016; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.cbox.off { opacity: .38; filter: grayscale(1); }
+.cbox.off i { background: transparent; border: 2px solid #ffffff80; }
+.cbox.off i::after { display: none; }
+.gridtop { display: flex; justify-content: space-between; align-items: center; width: min(520px, 100%); margin-bottom: 4px; }
+.gridtop .cnt { color: var(--dim); font-size: 12px; }
+.linkbtn { background: none; border: 0; color: var(--gold); font-family: BC; font-weight: 800; font-style: italic; font-size: 14px; letter-spacing: .5px; cursor: pointer; padding: 2px 0 2px 10px; text-transform: uppercase; }
+.warn { color: #ff8a6a; font-size: 13px; min-height: 18px; margin-top: 6px; text-align: center; }
+/* sheets */
+.veil { position: fixed; inset: 0; background: #000b; display: none; align-items: flex-end; justify-content: center; z-index: 20; }
+.veil.show { display: flex; animation: fade .2s ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.sheet { width: min(520px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: var(--panel2); border-top: 4px solid var(--gold);
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); animation: up .25s ease-out; }
+@keyframes up { from { transform: translateY(40px); } to { transform: none; } }
+.sheet .sk { font-family: BC; font-weight: 900; font-style: italic; font-size: 34px; line-height: 1; text-transform: uppercase; }
+.sheet .sn { color: var(--dim); font-size: 15px; margin: 2px 0 14px; }
+.sheet .row { display: flex; gap: 10px; }
+.sheet .row .btn { flex: 1; font-size: 18px; padding: 12px 8px; }
+.btn.dark { background: var(--panel); color: var(--text); border: 1px solid var(--line2, #ffffff40); }
+.btn.close { background: transparent; color: var(--dim); border: 1px solid var(--line); font-size: 15px; margin-top: 10px; padding: 9px; width: 100%; }
+.tlist { overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 7px 8px; margin-bottom: 5px; border-left: 4px solid var(--c); background: var(--panel); }
+.trow .lg { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.trow .lg img { width: 80%; height: 80%; object-fit: contain; }
+.trow b { font-family: BC; font-weight: 900; font-style: italic; font-size: 19px; text-transform: uppercase; display: block; line-height: 1; }
+.trow span { color: var(--dim); font-size: 13px; }
 .gridlab { font-family: BC; font-weight: 800; font-style: italic; color: var(--gold); letter-spacing: 1px; font-size: 14px; width: min(520px, 100%); }
 
 /* play */
@@ -93,8 +122,9 @@ canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
   <div class="homewheel"><img src="icons/wheel.png" alt=""></div>
   <div class="sub">Spin a conference, then a team. Away first, then home.</div>
   <button class="btn" id="startBtn">Start</button>
-  <div style="height:22px"></div>
-  <div class="gridlab">FBS CONFERENCES ON THE WHEEL</div>
+  <div class="warn" id="warn"></div>
+  <div style="height:14px"></div>
+  <div class="gridtop"><div><div class="gridlab">CONFERENCES ON THE WHEEL</div><div class="cnt" id="cnt"></div></div><button class="linkbtn" id="allBtn">Select All</button></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -128,6 +158,17 @@ canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
   <div class="mline" id="mLine"></div>
   <button class="btn" id="homeBtn">Home Screen</button>
 </section>
+
+<div class="veil" id="confSheet"><div class="sheet">
+  <div class="sk" id="csAbbr"></div><div class="sn" id="csName"></div>
+  <div class="row"><button class="btn dark" id="csToggle"></button><button class="btn" id="csView">View Teams</button></div>
+  <button class="btn close" data-close>Close</button>
+</div></div>
+<div class="veil" id="teamSheet"><div class="sheet">
+  <div class="sk" id="tsAbbr"></div><div class="sn" id="tsName"></div>
+  <div class="tlist" id="tsList"></div>
+  <button class="btn close" data-close>Close</button>
+</div></div>
 
 <script src="data.js"></script>
 <script src="wheel.js"></script>

@@ -20,11 +20,17 @@
   const fullTeam = t => t[0] + ' ' + t[1];
   const confLabel = c => `${c.name} (${c.abbr})`;
 
+  // which conferences are on the wheel (saved on this device)
+  let ON;
+  try { ON = new Set(JSON.parse(localStorage.getItem('cfbw_on')) || CONFS.map(c => c.abbr)); } catch (e) { ON = new Set(CONFS.map(c => c.abbr)); }
+  const saveOn = () => { try { localStorage.setItem('cfbw_on', JSON.stringify([...ON])); } catch (e) {} };
+  const onConfs = () => CONFS.filter(c => ON.has(c.abbr));
+
   function show(id) { for (const s of ['home', 'play', 'match']) $(s).classList.toggle('show', s === id); window.scrollTo(0, 0); }
 
   function setSlices() {
     if (phase === 'conf') {
-      slices = CONFS.map(c => ({ main: c.abbr, sub: c.name, color: c.color, ref: c }));
+      slices = onConfs().map(c => ({ main: c.abbr, sub: c.name, color: c.color, ref: c }));
     } else {
       const c = pick[side].conf, taken = side === 'home' ? pick.away.team : null;
       slices = c.teams.filter(t => t !== taken).map(t => ({ main: t[0], sub: t[1], color: t[2], ref: t }));
@@ -44,6 +50,35 @@
     let s = max;
     for (; s > min; s -= 0.5) { ctx.font = `${weight} ${s}px BC, 'Barlow Condensed', 'Arial Narrow', sans-serif`; if (ctx.measureText(text).width <= width) break; }
     return s;
+  }
+
+  // fit the abbreviation + FULL conference name inside the slice (name may wrap to 2 lines)
+  function splitName(t) {
+    const w = t.split(' '); if (w.length < 2) return [[t]];
+    let best = null;
+    for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d, l: [a, b] }; }
+    return [[t], best.l];
+  }
+  const FONT = (wt, px) => `${wt} ${px}px BC, 'Barlow Condensed', 'Arial Narrow', sans-serif`;
+  function confLabel2(s, dir, R, step) {
+    const rOut = R - 14, rIn = R * 0.17 + 8, L = rOut - rIn, half = Math.tan(Math.min(step, 1.4) / 2) * 0.9;
+    let pick = null;
+    for (const lines of splitName(s.sub)) {
+      for (let N = 16; N >= 6; N -= 0.5) {
+        const A = Math.min(30, N * 1.75);
+        ctx.font = FONT('600', N); const wn = Math.max(...lines.map(l => ctx.measureText(l).width));
+        ctx.font = FONT('italic 900', A); const wa = ctx.measureText(s.main).width;
+        const w = Math.max(wa, wn), H = A + lines.length * N * 1.12;
+        if (w <= L && H <= 2 * (rOut - w) * half) { if (!pick || N > pick.N) pick = { N, A, lines, H }; break; }
+      }
+    }
+    if (!pick) pick = { N: 6, A: 10.5, lines: splitName(s.sub).pop(), H: 10.5 + 13.4 };
+    const X = dir * rOut; let y = -pick.H / 2 + pick.A / 2;
+    ctx.font = FONT('italic 900', pick.A); ctx.fillText(s.main, X, y);
+    y += pick.A / 2 + pick.N * 0.62;
+    ctx.font = FONT('600', pick.N); ctx.globalAlpha = 0.92;
+    for (const l of pick.lines) { ctx.fillText(l, X, y); y += pick.N * 1.12; }
+    ctx.globalAlpha = 1;
   }
 
   function draw() {
@@ -67,11 +102,7 @@
       ctx.fillStyle = txt; ctx.shadowColor = txt === '#ffffff' ? '#000a' : 'transparent'; ctx.shadowBlur = 3;
       const arcH = Math.min(R * 0.6 * step, 80);
       if (phase === 'conf') {
-        const X = dir * (R - 18), len = R * 0.66;
-        const fs = fitFont(s.main, 'italic 900', Math.min(26, arcH * 0.42), 9, len);
-        ctx.fillText(s.main, X, -fs * 0.32);
-        const fs2 = fitFont(s.sub, '600', Math.min(13, arcH * 0.24), 6, len);
-        ctx.globalAlpha = 0.9; ctx.fillText(s.sub, X, fs2 * 0.95); ctx.globalAlpha = 1;
+        confLabel2(s, dir, R, step);
       } else {
         // logo badge at the rim, name inward
         const ls = Math.max(16, Math.min(46, (R - 12) * step * 0.78)), lr = R - 10 - ls / 2;
@@ -181,6 +212,7 @@
   }
 
   function start() {
+    if (!ON.size) { renderGrid(); return; }
     side = 'away'; phase = 'conf'; waiting = false; spinning = false;
     pick = { away: { conf: null, team: null }, home: { conf: null, team: null } };
     $('result').classList.remove('show');
@@ -188,8 +220,37 @@
     rot = Math.random() * TAU; setSlices(); setPrompt(); updateSteps();
   }
 
-  // home screen conference grid (same 11 as the wheel)
-  $('grid').innerHTML = CONFS.map(c => `<div class="cbox" style="--c:${c.color}"><b>${c.abbr}</b><span>${c.name}</span></div>`).join('');
+  // home screen conference grid: tap a box -> Select/Deselect or View Teams
+  let sheetConf = null;
+  function renderGrid() {
+    $('grid').innerHTML = CONFS.map((c, i) => `<div class="cbox${ON.has(c.abbr) ? '' : ' off'}" data-i="${i}" style="--c:${c.color}"><i></i><b>${c.abbr}</b><span>${c.name}</span></div>`).join('');
+    const n = ON.size; $('cnt').textContent = `${n} of ${CONFS.length} selected - tap one to change it`;
+    $('allBtn').textContent = n === CONFS.length ? 'Deselect All' : 'Select All';
+    $('warn').textContent = n ? '' : 'Select at least one conference to start';
+  }
+  const openSheet = id => $(id).classList.add('show');
+  const closeSheets = () => document.querySelectorAll('.veil').forEach(v => v.classList.remove('show'));
+  function confSheet(c) {
+    sheetConf = c;
+    $('csAbbr').textContent = c.abbr; $('csName').textContent = `${c.name} - ${c.teams.length} teams`;
+    $('csToggle').textContent = ON.has(c.abbr) ? 'Deselect' : 'Select';
+    openSheet('confSheet');
+  }
+  function teamSheet(c) {
+    $('tsAbbr').textContent = c.abbr; $('tsName').textContent = `${c.name} - ${c.teams.length} teams`;
+    $('tsList').innerHTML = [...c.teams].sort((a, b) => a[0].localeCompare(b[0])).map(t =>
+      `<div class="trow" style="--c:${t[2]}"><div class="lg"><img src="${logoSrc(t)}" alt="" loading="lazy"></div><div><b></b><span></span></div></div>`).join('');
+    [...c.teams].sort((a, b) => a[0].localeCompare(b[0])).forEach((t, i) => { const r = $('tsList').children[i]; r.querySelector('b').textContent = t[0]; r.querySelector('span').textContent = t[1]; });
+    $('tsList').scrollTop = 0;
+    closeSheets(); openSheet('teamSheet');
+  }
+  $('grid').addEventListener('click', e => { const b = e.target.closest('.cbox'); if (b) confSheet(CONFS[+b.dataset.i]); });
+  $('csToggle').addEventListener('click', () => { const a = sheetConf.abbr; ON.has(a) ? ON.delete(a) : ON.add(a); saveOn(); renderGrid(); closeSheets(); });
+  $('csView').addEventListener('click', () => teamSheet(sheetConf));
+  $('allBtn').addEventListener('click', () => { ON = ON.size === CONFS.length ? new Set() : new Set(CONFS.map(c => c.abbr)); saveOn(); renderGrid(); });
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+  document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e => { if (e.target === v) closeSheets(); }));
+  renderGrid();
 
   cv.addEventListener('click', spin);
   $('rBtn').addEventListener('click', next);
@@ -197,7 +258,7 @@
   $('homeBtn').addEventListener('click', () => show('home'));
   $('quitBtn').addEventListener('click', () => { if (!spinning) show('home'); });
   window.addEventListener('resize', size);
-  if (document.fonts) document.fonts.ready.then(draw);
+  if (document.fonts) Promise.all(['600 12px BC', 'italic 900 12px BC', 'italic 800 12px BC'].map(f => document.fonts.load(f))).then(draw, draw);
   window.CFBW = { spin, next, start, state: () => ({ side, phase, pick, slices: slices.length }) };
   show('home');
 })();
