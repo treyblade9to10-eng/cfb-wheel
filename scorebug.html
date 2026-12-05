@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scorebug preview</title>
+<style>
+@font-face { font-family: 'BC'; font-weight: 600; src: url(fonts/bc-600.woff2) format('woff2'); }
+@font-face { font-family: 'BC'; font-weight: 800; font-style: italic; src: url(fonts/bc-800i.woff2) format('woff2'); }
+@font-face { font-family: 'BC'; font-weight: 900; font-style: italic; src: url(fonts/bc-900i.woff2) format('woff2'); }
+html,body{margin:0;background:#2d5a2a;font-family:BC,sans-serif}
+.field{position:relative;width:1280px;height:720px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#4f8a45 0 64px,#4a8340 64px 128px)}
+.field:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#ffffff22,#0004 85%)}
+.yl{position:absolute;top:0;bottom:0;width:4px;background:#ffffff99}
+
+/* gritty texture: our own noise + scratches, multiplied over the team color */
+.grit{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='220' height='60' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grit2{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.22;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='turbulence' baseFrequency='.03 .6' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.1'/%3E%3C/filter%3E%3Crect width='160' height='60' filter='url(%23m)'/%3E%3C/svg%3E")}
+
+.sb{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:620px}
+.top{display:flex;height:46px;position:relative;filter:drop-shadow(0 3px 6px #0008)}
+.side{flex:1;display:flex;align-items:center;position:relative;color:#fff;background:var(--c)}
+.side:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffffff1c,#0000 45%,#0000002e);pointer-events:none}
+.side.a{justify-content:flex-end;padding-left:96px}.side.h{justify-content:flex-start;padding-right:96px}
+.nm{position:relative;z-index:1;font-family:BC;font-weight:800;font-style:italic;font-size:22px;letter-spacing:.6px;text-transform:uppercase;line-height:1;
+  text-shadow:0 2px 0 #0005;margin-top:-6px}
+.a .nm{margin-right:16px}.h .nm{margin-left:16px}
+.to{position:absolute;bottom:7px;display:flex;gap:5px;z-index:1}
+.to i{width:13px;height:3px;background:#fff;box-shadow:0 1px 0 #0005}.to i.u{background:#00000066;box-shadow:none}
+.a .to{right:69px}.h .to{left:69px}
+.sc{position:relative;z-index:1;width:50px;text-align:center;font-family:BC;font-weight:900;font-style:italic;font-size:38px;line-height:46px;
+  text-shadow:0 2px 0 #0006}
+.a .sc{border-left:2px solid #00000040}.h .sc{border-right:2px solid #00000040}
+.poss{position:absolute;bottom:-3px;height:4px;width:50px;background:#f6c31c;z-index:2;box-shadow:0 0 6px #f6c31c}
+.a .poss{right:0}
+
+.end{position:absolute;top:-30px;width:120px;height:100px;z-index:3;text-align:center}
+.a .end{left:-14px}.h .end{right:-14px}
+.end img{width:86px;height:70px;object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 3px 3px #000b)}
+.wm{display:block;margin-top:-14px;font-family:BC;font-weight:900;font-style:italic;font-size:21px;letter-spacing:.5px;text-transform:uppercase;
+  color:#fff;transform:rotate(-6deg) skewX(-8deg);-webkit-text-stroke:4px var(--c2);paint-order:stroke fill;filter:drop-shadow(0 2px 1px #000a)}
+.rk{position:absolute;top:-6px;font-family:BC;font-weight:900;font-style:italic;font-size:21px;color:#fff;-webkit-text-stroke:5px #000;paint-order:stroke fill;z-index:4}
+.a .rk{left:-22px;top:-22px}.h .rk{right:-24px;top:-22px}
+
+.bot{position:relative;margin:0 auto;width:262px;height:30px;background:#141414;color:#fff;display:flex;align-items:center;justify-content:space-around;
+  font-family:BC;font-weight:800;font-style:italic;font-size:19px;border-top:2px solid #000;filter:drop-shadow(0 3px 6px #0008);overflow:hidden}
+.bot sup{font-size:12px;vertical-align:top;margin-left:1px}
+.bot .grit2{opacity:.12}
+.stat{position:absolute;right:calc(100% - 20px);top:46px;height:24px;width:300px;display:flex;align-items:center;gap:16px;padding:0 14px;overflow:hidden;
+  background:var(--c);color:#fff;font-family:BC;font-weight:800;font-style:italic;font-size:14px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;
+  filter:brightness(.85) drop-shadow(0 3px 6px #0008)}
+.stat span{position:relative;z-index:1}
+</style></head><body>
+<div class="field">
+  <div class="yl" style="left:700px"></div>
+  <div class="sb">
+    <div class="stat" style="--c:#bf5700"><div class="grit"></div><span>A. Manning</span><span>4/7, 20 yds</span></div>
+    <div class="top">
+      <div class="side a" style="--c:#bf5700;--c2:#7a3700">
+        <div class="grit"></div><div class="grit2"></div>
+        <span class="nm">Texas</span><span class="to"><i></i><i></i><i></i></span>
+        <span class="sc">0</span><span class="poss"></span>
+        <div class="end"><img src="logos/251.png"><span class="wm">Longhorns</span></div><span class="rk">#1</span>
+      </div>
+      <div class="side h" style="--c:#bb0000;--c2:#6e0000">
+        <div class="grit"></div><div class="grit2"></div>
+        <span class="sc">7</span>
+        <span class="nm">Ohio State</span><span class="to"><i></i><i></i><i class="u"></i></span>
+        <div class="end"><img src="logos/194.png"><span class="wm">Buckeyes</span></div><span class="rk">#3</span>
+      </div>
+    </div>
+    <div class="bot"><div class="grit2"></div><span>2<sup>ND</sup></span><span>6:33</span><span>1<sup>ST</sup> &amp; 10</span></div>
+  </div>
+</div>
+</body></html>

@@ -30,7 +30,7 @@
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); window.scrollTo(0, 0); }
   function avail(c) {
     const taken = side === 'home' ? pick.away.team : null;
-    return c.teams.filter(t => t !== taken && !(SEASON && SEASON.busy.has(t[3])));
+    return c.teams.filter(t => t !== taken && !(SEASON && (SEASON.busy.has(t[3]) || (taken && SEASON.met(taken[3], t[3])))));
   }
   const wheelConfs = () => (SEASON ? CONFS.filter(c => SEASON.confs.has(c.abbr)) : onConfs()).filter(c => avail(c).length);
 

@@ -26,41 +26,87 @@
     return shuffle(rounds);
   }
   const pk = (a, b) => a < b ? a + '-' + b : b + '-' + a;
-  function pairUp(pool, played) {
-    const left = shuffle(pool.slice()), out = [];
-    while (left.length > 1) {
-      const a = left.shift(), ca = TEAM[a].c.abbr;
-      let j = left.findIndex(b => (TEAM[b].c.abbr !== ca || ca === 'IND') && !played.has(pk(a, b)));
-      if (j < 0) j = left.findIndex(b => !played.has(pk(a, b)));
-      if (j < 0) j = 0;
-      out.push([a, left.splice(j, 1)[0]]);
+  // one week of games: keep the given conference pairs, pair everyone else with no rematches,
+  // and if someone is left out, swap partners with an existing game (A-B + X-Y -> A-X + B-Y)
+  function weekPairs(pool, base, played) {
+    const ok = (x, y) => !played.has(pk(x, y));
+    let best = null;
+    for (let tries = 0; tries < 40; tries++) {
+      const left = shuffle(pool.slice()), out = [], un = [];
+      while (left.length) {
+        const a = left.shift(), ca = TEAM[a].c.abbr;
+        let j = left.findIndex(b => (TEAM[b].c.abbr !== ca || ca === 'IND') && ok(a, b));
+        if (j < 0) j = left.findIndex(b => ok(a, b));
+        if (j < 0) un.push(a); else out.push([a, left.splice(j, 1)[0]]);
+      }
+      if (!best || un.length < best.un.length) best = { out, un };
+      if (un.length < 2) break;
     }
-    return out; // an odd team out gets a bye
+    // non-conference games are swapped first, conference games only if needed
+    const pairs = best.out.concat(base.map(p => p.slice())), un = best.un;
+    let guard = 400;
+    while (un.length > 1 && guard-- > 0) {
+      let fixed = false;
+      for (let i = 0; i < un.length && !fixed; i++) for (let j = i + 1; j < un.length && !fixed; j++) {
+        const A = un[i], B = un[j];
+        if (ok(A, B)) { pairs.push([A, B]); un.splice(j, 1); un.splice(i, 1); fixed = true; break; }
+        for (let k = 0; k < pairs.length; k++) {
+          const [X, Y] = pairs[k];
+          let n = null;
+          if (ok(A, X) && ok(B, Y)) n = [[A, X], [B, Y]]; else if (ok(A, Y) && ok(B, X)) n = [[A, Y], [B, X]];
+          if (n) { pairs.splice(k, 1, ...n); un.splice(j, 1); un.splice(i, 1); fixed = true; break; }
+        }
+      }
+      if (!fixed) break; // nobody left who hasn't been played: those teams get a bye
+    }
+    return pairs;
   }
-  function generate(confs, weeks) {
+  // keep = games to leave alone (already scored / earlier weeks); new games start at week `from`
+  function generate(confs, weeks, keep = [], from = 1) {
     const list = CONFS.filter(c => confs.includes(c.abbr));
     const nc = weeks <= 4 ? 1 : weeks <= 8 ? 2 : 3;
     const rr = {}; list.forEach(c => { if (c.abbr !== 'IND' && c.teams.length > 1) rr[c.abbr] = roundRobin(c.teams.map(t => t[3])); });
     const all = list.flatMap(c => c.teams.map(t => t[3]));
-    const played = new Set(), homes = {}, games = [];
+    const played = new Set(), homes = {}, games = keep.slice();
+    keep.forEach(g => { played.add(pk(g.a, g.h)); homes[g.h] = (homes[g.h] || 0) + 1; });
     const add = (w, x, y) => {
       const hx = homes[x] || 0, hy = homes[y] || 0;
       const [a, h] = hx < hy ? [y, x] : hy < hx ? [x, y] : Math.random() < 0.5 ? [x, y] : [y, x];
       homes[h] = (homes[h] || 0) + 1; played.add(pk(a, h));
       games.push({ w, a, h, as: null, hs: null });
     };
-    for (let w = 1; w <= weeks; w++) {
-      if (w <= nc || !Object.keys(rr).length) { pairUp(all, played).forEach(([x, y]) => add(w, x, y)); continue; }
-      const k = w - nc - 1, left = [];
-      list.forEach(c => {
-        const r = rr[c.abbr];
-        if (!r) { left.push(...c.teams.map(t => t[3])); return; }
-        const rd = r[k % r.length];
-        rd.pairs.forEach(([x, y]) => add(w, x, y)); left.push(...rd.bye);
-      });
-      pairUp(left, played).forEach(([x, y]) => add(w, x, y));
+    for (let w = from; w <= weeks; w++) {
+      const busy = new Set(keep.filter(g => g.w === w).flatMap(g => [g.a, g.h]));
+      const free = id => !busy.has(id);
+      const base = [], pool = [];
+      if (w <= nc || !Object.keys(rr).length) pool.push(...all.filter(free));
+      else {
+        const k = w - nc - 1;
+        list.forEach(c => {
+          const r = rr[c.abbr], ids = c.teams.map(t => t[3]).filter(free);
+          if (!r) { pool.push(...ids); return; }
+          const rd = r[k % r.length], inPair = new Set();
+          rd.pairs.forEach(([x, y]) => { if (free(x) && free(y) && !played.has(pk(x, y))) { base.push([x, y]); inPair.add(x); inPair.add(y); } });
+          pool.push(...ids.filter(id => !inPair.has(id)));
+        });
+      }
+      weekPairs(pool, base, played).forEach(([x, y]) => add(w, x, y));
     }
     return games;
+  }
+  const hasRematch = games => { const seen = new Set(); return games.some(g => { const k = pk(g.a, g.h); if (seen.has(k)) return true; seen.add(k); return false; }); };
+  // repair an older saved season: rebuild unplayed games from the first week with a repeat (never week 1)
+  function repair() {
+    if (!S || S.mode !== 'gen' || S.v >= 2) return;
+    const seen = new Set(); let W0 = 0;
+    [...S.games].sort((x, y) => x.w - y.w).forEach(g => { const k = pk(g.a, g.h); if (seen.has(k) && !W0) W0 = g.w; seen.add(k); });
+    if (W0) {
+      W0 = 2; // rebuild everything after week 1 (scored games stay)
+      const keep = S.games.filter(g => g.w < W0 || played(g));
+      S.games = generate(S.confs, S.weeks, keep, W0);
+      S.fixedFrom = W0;
+    }
+    S.v = 2; save();
   }
 
   // ---------- sim a score (for games he doesn't want to type in) ----------
@@ -177,7 +223,7 @@
     const busy = new Set(S.games.filter(g => g.w === wk).flatMap(g => [g.a, g.h]));
     $('quitBtn').textContent = 'Season';
     W.start({
-      week: wk, confs: new Set(S.confs), busy,
+      week: wk, confs: new Set(S.confs), busy, met: (x, y) => S.games.some(g => pk(g.a, g.h) === pk(x, y)),
       onDone: (a, h) => { S.games.push({ w: wk, a: a[3], h: h[3], as: null, hs: null }); save(); openHub(); },
       onQuit: () => openHub()
     });
@@ -197,7 +243,7 @@
   }
   function newSeason() {
     const confs = W.onConfs().map(c => c.abbr); if (!confs.length) return;
-    S = { v: 1, mode: setup.mode, weeks: setup.weeks, confs, week: 1, games: setup.mode === 'gen' ? generate(confs, setup.weeks) : [] };
+    S = { v: 2, mode: setup.mode, weeks: setup.weeks, confs, week: 1, games: setup.mode === 'gen' ? generate(confs, setup.weeks) : [] };
     save(); tab = 'sched'; find = ''; $('findT').value = ''; openHub();
   }
 
@@ -221,5 +267,6 @@
   $('scClear').addEventListener('click', () => { const g = S.games[edit]; g.as = g.hs = null; save(); W.closeSheets(); render(); });
   $('scDel').addEventListener('click', () => { S.games.splice(edit, 1); save(); W.closeSheets(); render(); });
 
-  window.CFBS = { generate, table, get: () => S, render };
+  repair();
+  window.CFBS = { generate, hasRematch, repair, load: () => { S = JSON.parse(localStorage.getItem(KEY)); }, table, get: () => S, render };
 })();
